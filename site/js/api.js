@@ -296,12 +296,17 @@
   on("*", /\/api\/settings$/, async (a, m, body, method) => {
     const S = Z.store.get("settings", {});
     if (method === "POST") {
-      if ("key" in body) Z.ai.setKey(body.key, body.remember);
-      for (const k of ["model", "ai_daily_cap", "voice"]) if (k in body) S[k] = body[k];
+      if ("key" in body) { const p = Z.ai.setKey(body.key, body.remember, body.key ? null : body.provider); if (body.key) S.provider = p; }
+      if (body.provider && Z.ai.PROVIDERS[body.provider]) S.provider = body.provider;
+      const p = S.provider || Z.ai.provider();
+      if ("model" in body) S["model_" + p] = body.model;
+      if (Array.isArray(body.extra_models)) S["extra_models_" + p] = body.extra_models.slice(0, 60);
+      for (const k of ["ai_daily_cap", "voice"]) if (k in body) S[k] = body[k];
       Z.store.set("settings", S);
     }
-    const man = await Z.audio.manifest();
-    return { settings: S, key: Z.ai.masked(), remembered: Z.ai.remembered(), models: Z.ai.MODELS, default_model: Z.ai.MODELS[0], ai_today: Z.ai.today(), voices: man.voices };
+    const man = await Z.audio.manifest(), p = Z.ai.provider();
+    const providers = Object.fromEntries(Object.entries(Z.ai.PROVIDERS).map(([k, v]) => [k, { name: v.name, ph: v.ph, tip: v.tip, host: v.host, keys: v.keys, key: Z.ai.masked(k), remembered: Z.ai.remembered(k) }]));
+    return { settings: S, provider: p, providers, key: Z.ai.masked(), remembered: Z.ai.remembered(), models: Z.ai.MODELS, model: Z.ai.model(), default_model: Z.ai.MODELS[0], ai_today: Z.ai.today(), voices: man.voices };
   });
   on("GET", /\/api\/tts\/voices$/, async () => (await Z.audio.manifest()).voices);
 
@@ -314,6 +319,7 @@
   on("POST", /\/api\/ai\/report\/(\d+)$/, (a, m) => Z.ai.assessReport(+m[1]));
   on("POST", /\/api\/ai\/case\/([a-z0-9-]+)$/, (a, m) => Z.ai.assessCase(m[1]));
   on("POST", /\/api\/ai\/test$/, () => Z.ai.test());
+  on("POST", /\/api\/ai\/models$/, () => Z.ai.listModels());
   on("GET", /\/api\/live\/(\d+)$/, async (a, m) => Z.live.forReport(await Z.report(+m[1])));
   on("POST", /\/api\/whatdidisee$/, (a, m, b) => Z.live.whatDidISee(b));
 })();

@@ -1,23 +1,55 @@
-/* AI analyst — bring your own Anthropic key. The key never leaves this browser except in requests
-   sent directly to api.anthropic.com. Session-only by default; "remember" stores it in this browser. */
+/* AI analyst — bring your own key: Anthropic (Claude) or OpenAI (GPT). Keys never leave this browser except in
+   requests sent straight to that provider's API (api.anthropic.com / api.openai.com). Session-only by default;
+   "remember" stores the key in this browser. Each provider keeps its own key and model. */
 (function () {
   const Z = window.ZETA, D = Z.D;
   const A = (Z.ai = {});
-  const API = "https://api.anthropic.com/v1/messages";
-  A.MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"];
-  const KEY = "zeta.anthropic_key";
-  A.key = () => { try { return sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || ""; } catch (e) { return ""; } };
-  A.remembered = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } };
-  A.setKey = (k, remember) => {
-    try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) {}
-    k = (k || "").trim(); if (!k) return;
-    if (!/^sk-ant-[A-Za-z0-9_\-]{20,}$/.test(k)) throw new Error("That doesn't look like an Anthropic API key (sk-ant-…).");
-    (remember ? localStorage : sessionStorage).setItem(KEY, k);
+  const P = (A.PROVIDERS = {
+    anthropic: { name: "Anthropic (Claude)", short: "Claude", host: "api.anthropic.com", store: "zeta.anthropic_key", ph: "sk-ant-…",
+      rx: /^sk-ant-[A-Za-z0-9_\-]{20,}$/, bad: "That doesn't look like an Anthropic API key (sk-ant-…).",
+      models: ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"],
+      tip: "Haiku is fast and cheap; Sonnet and Opus write deeper dossiers.", keys: "https://console.anthropic.com/settings/keys" },
+    openai: { name: "OpenAI (GPT)", short: "GPT", host: "api.openai.com", store: "zeta.openai_key", ph: "sk-proj-… or sk-…",
+      rx: /^sk-(?!ant-)[A-Za-z0-9_\-]{20,}$/, bad: "That doesn't look like an OpenAI API key (sk-proj-… or sk-…).",
+      models: ["gpt-5.6-luna", "gpt-6.2-sol", "gpt-6.2-astra"],
+      tip: "Luna is fast and cheap; Sol and Astra write deeper dossiers. “Load my models” lists everything your key can use.", keys: "https://platform.openai.com/api-keys" },
+  });
+  const S = () => Z.store.get("settings", {});
+  A.provider = () => (P[S().provider] ? S().provider : (A.keyFor("anthropic") || !A.keyFor("openai") ? "anthropic" : "openai"));
+  A.keyFor = (p) => { try { return sessionStorage.getItem(P[p].store) || localStorage.getItem(P[p].store) || ""; } catch (e) { return ""; } };
+  A.key = () => A.keyFor(A.provider());
+  A.remembered = (p = A.provider()) => { try { return !!localStorage.getItem(P[p].store); } catch (e) { return false; } };
+  /** guess the provider from a pasted key */
+  A.detect = (k) => (/^sk-ant-/.test(k || "") ? "anthropic" : /^sk-/.test(k || "") ? "openai" : null);
+  A.setKey = (k, remember, p) => {
+    k = (k || "").trim(); p = p || A.detect(k) || A.provider();
+    if (k && !P[p].rx.test(k)) throw new Error(P[p].bad);       // validate before touching the stored key
+    try { sessionStorage.removeItem(P[p].store); localStorage.removeItem(P[p].store); } catch (e) {}
+    if (!k) return p;
+    (remember ? localStorage : sessionStorage).setItem(P[p].store, k);
+    return p;
   };
-  A.masked = () => { const k = A.key(); return k ? k.slice(0, 10) + "…" + k.slice(-4) : ""; };
-  A.model = () => (Z.store.get("settings", {}).model || A.MODELS[0]);
+  A.masked = (p = A.provider()) => { const k = A.keyFor(p); return k ? k.slice(0, p === "openai" ? 8 : 10) + "…" + k.slice(-4) : ""; };
+  Object.defineProperty(A, "MODELS", { get: () => P[A.provider()].models.concat(S()["extra_models_" + A.provider()] || []).filter((v, i, a) => a.indexOf(v) === i) });
+  A.model = (p = A.provider()) => S()["model_" + p] || (p === "anthropic" && S().model) || P[p].models[0];
   A.today = () => { const t = Z.store.get("ai_count", {}); return t.d === new Date().toISOString().slice(0, 10) ? t.n : 0; };
   const bump = () => { const d = new Date().toISOString().slice(0, 10), t = Z.store.get("ai_count", {}); Z.store.set("ai_count", { d, n: (t.d === d ? t.n : 0) + 1 }); };
+
+  /** ask the provider which models this key can use (chat-capable ones only) */
+  A.listModels = async (p = A.provider()) => {
+    const key = A.keyFor(p); if (!key) throw new Error("Add a key first.");
+    if (p === "openai") {
+      const r = await fetch("https://api.openai.com/v1/models", { referrerPolicy: "no-referrer", credentials: "omit", headers: { Authorization: "Bearer " + key } });
+      const j = await r.json().catch(() => null);
+      if (!r.ok) throw new Error(`OpenAI API ${r.status}: ${(j && j.error && j.error.message) || r.statusText}`);
+      return (j.data || []).map((m) => m.id).filter((id) => /^(gpt-|o\d|chatgpt-)/.test(id) && !/(audio|realtime|transcribe|tts|image|search|embedding|moderation|instruct|codex)/.test(id)).sort().reverse();
+    }
+    const r = await fetch("https://api.anthropic.com/v1/models?limit=100", { referrerPolicy: "no-referrer", credentials: "omit",
+      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" } });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(`Anthropic API ${r.status}: ${(j && j.error && j.error.message) || r.statusText}`);
+    return (j.data || []).map((m) => m.id);
+  };
 
   const SYSTEM = `You are ZETA's resident UAP analyst — part intelligence analyst, part scientist, part great storyteller.
 You work inside ZETA, a UFO/UAP observatory that merges NUFORC, Larry Hatch's *U* database, NICAP, Project Blue Book unknowns,
@@ -37,17 +69,30 @@ Rules:
 - Use short sections and bullets where they help. Keep it under ~450 words unless asked for more.`;
 
   A.call = async (messages, maxOut = 1800) => {
-    const key = A.key();
-    if (!key) throw new Error("No Anthropic API key set. Add one in Settings — it stays in this browser.");
-    const cap = +(Z.store.get("settings", {}).ai_daily_cap ?? 50);
+    const p = A.provider(), key = A.key(), model = A.model(p);
+    if (!key) throw new Error("No AI key set. Add an Anthropic or OpenAI key in Settings — it stays in this browser.");
+    const cap = +(S().ai_daily_cap ?? 50);
     if (cap && A.today() >= cap) throw new Error(`Daily AI limit reached (${cap} calls). Raise it in Settings.`);
-    const r = await fetch(API, { method: "POST", referrerPolicy: "no-referrer", credentials: "omit",
-      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json", "anthropic-dangerous-direct-browser-access": "true" },
-      body: JSON.stringify({ model: A.model(), max_tokens: maxOut + 14000, system: SYSTEM, messages }) });
-    let j = null; try { j = await r.json(); } catch (e) {}
-    if (!r.ok) throw new Error(`Anthropic API ${r.status}: ${(j && j.error && j.error.message) || r.statusText}`);
+    let r, j = null, answer = "";
+    if (p === "openai") {
+      r = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", referrerPolicy: "no-referrer", credentials: "omit",
+        headers: { Authorization: "Bearer " + key, "content-type": "application/json" },
+        body: JSON.stringify({ model, max_completion_tokens: maxOut + 8000, messages: [{ role: "system", content: SYSTEM }, ...messages] }) });
+      try { j = await r.json(); } catch (e) {}
+      if (!r.ok) throw new Error(`OpenAI API ${r.status}: ${(j && j.error && j.error.message) || r.statusText}`);
+      const c = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      answer = (Array.isArray(c) ? c.map((x) => x.text || "").join("") : c || "").trim();
+    } else {
+      r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", referrerPolicy: "no-referrer", credentials: "omit",
+        headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json", "anthropic-dangerous-direct-browser-access": "true" },
+        body: JSON.stringify({ model, max_tokens: maxOut + 14000, system: SYSTEM, messages }) });
+      try { j = await r.json(); } catch (e) {}
+      if (!r.ok) throw new Error(`Anthropic API ${r.status}: ${(j && j.error && j.error.message) || r.statusText}`);
+      answer = (j.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+    }
     bump();
-    return { answer: (j.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim(), model: A.model() };
+    if (!answer) throw new Error("The model returned no text — try a larger model or ask again.");
+    return { answer, model: `${model} · ${P[p].short}` };
   };
 
   const rowsCtx = (rows, n = 25) => rows.slice(0, n).map((r) => `[#${r.id}] ${r.year || "?"}-${String(r.month || 0).padStart(2, "0")}-${String(r.day || 0).padStart(2, "0")} | ${r.location || "unknown place"} | src=${r.src} | shape=${r.shape} | class=${r.hynek} | signal=${r.signal} | grade=${r.rel}${r.cred} | engine=${r.ifo_top || "unexplained"} | ${(r.txt || "").slice(0, 240)}`).join("\n");

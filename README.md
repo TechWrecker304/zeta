@@ -16,7 +16,7 @@ Built by [NEATLABS™](https://neatlabs.ai). Runs entirely in your browser — n
 - **What did I just see?** — live check of a fresh sighting against planets, satellites, Starlink trains, launches and the weather
 - **Case Files** (51 landmark incidents), **Sky Check**, **Patterns Lab**, **Correlations** (nuclear tests, strategic sites, holidays, meteor showers, Starlink, flap radar), **Disclosure 2026**
 - **Play** — IFO or UFO? (daily challenge, Hynek classifier, ranks, collectible cards), narrated **documentary tours**, and a hands-free **auto demo** (`#/demo/auto`, or `#/demo/loop` for a kiosk)
-- **AI analyst** — optional, bring your own Anthropic key; it stays in your browser
+- **AI analyst** — optional, bring your own Anthropic (Claude) or OpenAI (GPT) key; it stays in your browser
 
 ## The scores
 | Score | Meaning |
@@ -45,7 +45,7 @@ tools\refresh.bat
 - Static files only; strict Content-Security-Policy, no inline scripts, all libraries self-hosted in `site/vendor`.
 - No cookies, analytics or third-party trackers. Watchlist, scores and settings live in the visitor's browser (erasable in Settings).
 - Report text is redacted for emails and phone numbers at build time.
-- The optional AI key is kept in the visitor's browser (session-only by default) and sent only to `api.anthropic.com`.
+- The optional AI key is kept in the visitor's browser (session-only by default) and sent only to that provider (`api.anthropic.com` or `api.openai.com`).
 - Outside services the browser may contact: map tiles (Esri, OpenStreetMap) and, only when a live check is run, Open-Meteo, The Space Devs and CelesTrak.
 See [SECURITY.md](SECURITY.md).
 

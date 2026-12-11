@@ -11,7 +11,7 @@
         "Explain the Belgian wave and what was later debunked", "What share of 2020–2023 reports are likely Starlink?"];
       wrap.innerHTML = `<div class="grid g64" style="align-items:start">
         <div class="panel glow" style="min-height:70vh;display:flex;flex-direction:column">
-          <div class="ph"><h3>Ask the archive</h3><span class="sub">${st.ai ? "model: " + esc(st.model) : '<a href="#/settings">add your Anthropic key in Settings</a> — optional'}</span></div>
+          <div class="ph"><h3>Ask the archive</h3><span class="sub">${st.ai ? "model: " + esc(st.model) : '<a href="#/settings">add an Anthropic or OpenAI key in Settings</a> — optional'}</span></div>
           <div id="alog" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px"></div>
           <div style="display:flex;gap:8px;margin-top:10px"><textarea id="aq" style="flex:1;height:60px;resize:vertical" placeholder="Ask about any place, era, shape, witness type, case, or pattern. Current filters apply."></textarea><button class="btn pri" id="ago">Ask</button></div></div>
         <div class="panel"><div class="ph"><h3>Try asking</h3></div><div class="list">${qs.map((q) => `<div class="item" data-q="${esc(q)}" style="grid-template-columns:1fr"><div class="s" style="-webkit-line-clamp:3;color:#dbe4f5">${esc(q)}</div></div>`).join("")}</div>
@@ -165,15 +165,18 @@
     title: "Settings", section: "System", crumb: "System · Key, voice & privacy", nofilters: true,
     async render(wrap) {
       const j = await Z.api("/api/settings");
-      const s = j.settings;
+      const s = j.settings, P = j.providers[j.provider];
       wrap.innerHTML = `<div class="grid g2" style="align-items:start">
-        <div class="panel glow"><div class="ph"><h3>AI analyst</h3><span class="sub">bring your own Anthropic key</span></div>
-          <div class="muted" style="font-size:12.5px;margin:0 0 10px">Your key stays in <b>this browser</b> and is sent only to <span class="mono">api.anthropic.com</span>, straight from your browser. By default it's forgotten when you close the tab. ${j.key ? `Current: <span class="mono mint">${esc(j.key)}</span>${j.remembered ? " (remembered on this device)" : " (this session only)"}` : "No key set — everything else works without one."}</div>
-          <div style="display:flex;gap:6px"><input type="password" id="skey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" style="flex:1"><button class="btn pri" id="ssave">Save</button></div>
+        <div class="panel glow"><div class="ph"><h3>AI analyst</h3><span class="sub">optional · bring your own key</span></div>
+          <div class="seg" id="sprov" role="tablist" style="margin-bottom:10px">${Object.entries(j.providers).map(([k, v]) => `<button type="button" data-p="${k}" class="${k === j.provider ? "on" : ""}">${esc(v.name)}${v.key ? ' <span class="mint">●</span>' : ""}</button>`).join("")}</div>
+          <div class="muted" style="font-size:12.5px;margin:0 0 10px">Your key stays in <b>this browser</b> and is sent only to <span class="mono">${esc(P.host)}</span>, straight from your browser. By default it's forgotten when you close the tab. ${P.key ? `Current: <span class="mono mint">${esc(P.key)}</span>${P.remembered ? " (remembered on this device)" : " (this session only)"}` : `No ${esc(P.name)} key yet — <a href="${P.keys}" target="_blank" rel="noopener noreferrer">get one ↗</a>. Everything else works without it.`}</div>
+          <div style="display:flex;gap:6px"><input type="password" id="skey" placeholder="${esc(P.ph)}" autocomplete="off" spellcheck="false" style="flex:1"><button class="btn pri" id="ssave">Save</button></div>
           <label class="pill2" style="display:flex;margin:8px 0"><input type="checkbox" id="srem"> Remember on this device <span class="dim" style="margin-left:6px;font-size:11px">(only on a private computer)</span></label>
-          <div style="display:flex;gap:6px;margin-top:4px"><button class="btn sm" id="stest">Test connection</button>${j.key ? '<button class="btn sm" id="sclear">Forget key</button>' : ""}</div><div id="sres" style="margin-top:8px"></div>
-          <div class="k" style="margin-top:16px">Model</div><select id="smodel" style="margin-top:6px">${j.models.map((m) => `<option ${(s.model || j.default_model) === m ? "selected" : ""}>${m}</option>`).join("")}</select>
-          <div class="dim" style="font-size:11.5px;margin-top:4px">Haiku is fast and cheap; Sonnet/Opus write deeper dossiers. You pay Anthropic directly for what you use.</div>
+          <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap"><button class="btn sm" id="stest">Test connection</button>${P.key ? '<button class="btn sm" id="sclear">Forget key</button><button class="btn sm" id="slist">Load my models</button>' : ""}</div><div id="sres" style="margin-top:8px"></div>
+          <div class="k" style="margin-top:16px">Model</div>
+          <div style="display:flex;gap:6px;margin-top:6px"><select id="smodel" style="flex:1">${j.models.map((m) => `<option ${j.model === m ? "selected" : ""}>${esc(m)}</option>`).join("")}${j.models.includes(j.model) ? "" : `<option selected>${esc(j.model)}</option>`}</select>
+            <input id="scustom" placeholder="or type a model id" autocomplete="off" spellcheck="false" style="width:42%"></div>
+          <div class="dim" style="font-size:11.5px;margin-top:4px">${esc(P.tip)} You pay the provider directly for what you use.</div>
           <div class="grid g2" style="margin-top:14px"><div><div class="k">Daily AI call cap</div><input type="number" id="scap" min="0" value="${s.ai_daily_cap ?? 50}" style="width:100%;margin-top:6px"><div class="dim" style="font-size:11px">0 = unlimited. Protects your bill.</div></div>
           <div><div class="k">Used today</div><div class="bigstat" style="font-size:30px">${j.ai_today ?? 0}</div></div></div></div>
         <div class="panel"><div class="ph"><h3>Experience</h3></div>
@@ -188,10 +191,17 @@
           <div class="muted" style="font-size:12.5px">No accounts, cookies, analytics or trackers. Your watchlist, game scores, sighting log and settings live only in this browser. Location is used only when you press “Use my location”, and never leaves your device except as coordinates you choose to check.</div>
           <button class="btn sm" id="swipe" style="margin-top:10px">Erase everything ZETA stored in this browser</button></div></div>`;
       const post = (b) => Z.api("/api/settings", { method: "POST", body: b });
-      Z.$("#ssave").onclick = async () => { const k = Z.$("#skey").value.trim(); if (!k) return; try { await post({ key: k, remember: Z.$("#srem").checked }); Z.$("#skey").value = ""; Z.toast("Key saved"); Z.rerender(); } catch (e) { Z.toast(esc(e.message)); } };
-      if (Z.$("#sclear")) Z.$("#sclear").onclick = async () => { await post({ key: "" }); Z.toast("Key forgotten"); Z.rerender(); };
+      Z.$$("#sprov [data-p]").forEach((b) => (b.onclick = () => post({ provider: b.dataset.p }).then(() => Z.rerender())));
+      Z.$("#ssave").onclick = async () => { const k = Z.$("#skey").value.trim(); if (!k) return; try { await post({ key: k, remember: Z.$("#srem").checked }); Z.$("#skey").value = ""; Z.toast((Z.ai.detect(k) === "openai" ? "OpenAI" : "Anthropic") + " key saved"); Z.rerender(); } catch (e) { Z.toast(esc(e.message)); } };
+      Z.$("#skey").onkeydown = (e) => { if (e.key === "Enter") Z.$("#ssave").click(); };
+      if (Z.$("#sclear")) Z.$("#sclear").onclick = async () => { await post({ key: "", provider: j.provider }); Z.toast("Key forgotten"); Z.rerender(); };
       Z.$("#stest").onclick = async () => { Z.$("#sres").innerHTML = '<span class="dots">Testing</span>'; const r = await Z.api("/api/ai/test", { method: "POST" }); Z.$("#sres").innerHTML = r.error ? `<span class="amb">${esc(r.error)}</span>` : `<span class="mint">✓ ${esc(r.reply)} (${esc(r.model)})</span>`; };
+      if (Z.$("#slist")) Z.$("#slist").onclick = async () => {
+        Z.$("#sres").innerHTML = '<span class="dots">Asking the provider</span>';
+        try { const list = await Z.api("/api/ai/models", { method: "POST" }); await post({ extra_models: list }); Z.toast(`${list.length} models available to your key`); Z.rerender(); }
+        catch (e) { Z.$("#sres").innerHTML = `<span class="amb">${esc(e.message)}</span>`; } };
       Z.$("#smodel").onchange = (e) => post({ model: e.target.value }).then(() => Z.toast("Model set"));
+      Z.$("#scustom").onkeydown = (e) => { const v = e.target.value.trim(); if (e.key === "Enter" && /^[A-Za-z0-9._:\-\/]{2,80}$/.test(v)) post({ model: v }).then(() => { Z.toast("Model set"); Z.rerender(); }); };
       Z.$("#scap").onchange = (e) => post({ ai_daily_cap: Math.max(0, +e.target.value || 0) }).then(() => Z.toast("Daily cap saved"));
       Z.$("#svoice").onchange = (e) => Z.store.set("voice", e.target.value);
       Z.$("#svtest").onclick = () => Z.audio.play("sample", Z.$("#svoice").value, "Welcome to ZETA. Something is out there — let's find out what.");
@@ -222,7 +232,7 @@
       <li><b>Documentary tours</b> — narrated globe fly-throughs with natural neural voices (pick one in Settings or on the tour).</li>
       <li><b>IFO or UFO?</b> now has a Daily challenge (same five for everyone, shareable result), a Hynek classifier mode, ranks and collectible specimen cards.</li>
       <li><b>Case Files</b> hold 51 landmark incidents as full dossiers; <b>Sky Check</b> rebuilds any witness's sky; <b>IFO or UFO?</b> tests your eye.</li>
-      <li>Optional: add your own Anthropic key in <b>Settings</b> to unlock the <b>AI analyst</b> — the glowing orb bottom-right knows which page you're on. The key stays in your browser.</li></ol>
+      <li>Optional: add your own Anthropic or OpenAI key in <b>Settings</b> to unlock the <b>AI analyst</b> — the glowing orb bottom-right knows which page you're on. The key stays in your browser.</li></ol>
       <h2>Web edition</h2><p>Everything runs in your browser from a static snapshot of the data — there is no server and no account. Searches, filters, maps and statistics are computed on your device. Live checks (weather, launches, satellites) call free public services directly: Open-Meteo, The Space Devs and CelesTrak. Your watchlist, scores and settings stay in this browser; erase them any time in Settings.</p>
       <h2>The scores</h2>
       <p><b class="mint">Explained (0–100)</b> — how strongly a report matches a conventional cause. Rules look for tell-tales (“string of evenly spaced lights” after May 2019 → Starlink; orange flickering lights that drift and burn out → lanterns; seconds-long streaks near a shower peak → meteors) and, where time and place are known, compute whether Venus, Jupiter or Sirius were actually up and in the direction described.</p>
