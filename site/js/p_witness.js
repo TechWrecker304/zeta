@@ -43,8 +43,9 @@
           <button class="btn sm pri" id="wvr">↻ Replay</button><button class="btn sm" id="wvl">◎ Look at object</button><button class="btn sm" id="wvn">Night vision</button><button class="btn sm" id="wvlab">Labels</button>
           <select id="wvm">${["stationary", "slow", "fast", "erratic", "dart", "line", "fell", "rose"].map((m) => `<option ${m === cfg.motion ? "selected" : ""}>${m}</option>`).join("")}</select>
           ${cfg.id ? `<button class="btn sm" data-act="report" data-id="${cfg.id}">Dossier</button>` : ""}</div>`;
-      const T = await Z.three();
       const el = Z.$("#wv");
+      if (!Z.hasGL()) { Z.noGL(el, "Witness View"); return; }
+      const T = await Z.three();
       const R = new T.WebGLRenderer({ antialias: true }); R.setPixelRatio(Math.min(Z.lite() ? 1.25 : 1.5, devicePixelRatio)); R.setSize(el.clientWidth, el.clientHeight); el.appendChild(R.domElement);
       Z.lowfx(true);
       const S = new T.Scene(); const cam = new T.PerspectiveCamera(60, el.clientWidth / el.clientHeight, 0.1, 2000); cam.position.set(0, 1.7, 0);

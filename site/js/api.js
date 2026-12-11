@@ -187,7 +187,7 @@
   });
   on("GET", /\/api\/onthisday$/, async (a) => {
     const m = +a.m, d = +a.d, c = D.c, out = [];
-    let n = 0; for (let i = 0; i < D.N; i++) if (c.month[i] === m && c.day[i] === d) { n++; if (out.length < 40) out.push(i); }
+    let n = 0; for (let i = 0; i < D.N; i++) if (c.month[i] === m && c.day[i] === d && !D.hide[i]) { n++; if (out.length < 40) out.push(i); }
     return { rows: await D.withText(out.map(D.row), 260), count: n };
   });
 
@@ -250,7 +250,7 @@
     const lists = await Promise.all(toks.map(async (t) => [t, await D.postings(t)]));
     const idf = lists.filter(([, p]) => p.length > 1 && p.length < 8000).map(([t, p]) => [t, Math.log(D.N / p.length), p]).sort((x, y) => y[1] - x[1]).slice(0, 10);
     const score = new Map();
-    for (const [, w, p] of idf) for (const i of p) if (i !== id - 1) inc(score, i, w);
+    for (const [, w, p] of idf) for (const i of p) if (i !== id - 1 && !D.hide[i]) inc(score, i, w);
     const best = top(score, 8).map(([i]) => i).sort((x, y) => x - y);
     return { terms: idf.map((x) => x[0]), rows: await D.withText(best.map(D.row), 220) };
   });

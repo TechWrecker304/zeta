@@ -123,6 +123,7 @@
 
   // ------------------------------------------------------------ small spinning 3D viewer (one renderer, reused)
   Z.spinViewer = async (el, shape, color) => {
+    if (!Z.hasGL()) { if (!el._nogl) { Z.noGL(el, "The 3D model"); el._nogl = 1; } return { set() {}, dispose() {} }; }
     const T = await Z.three();
     if (el._v) { el._v.set(shape, color); return el._v; }
     const r = new T.WebGLRenderer({ antialias: true, alpha: true });

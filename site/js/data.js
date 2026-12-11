@@ -17,6 +17,7 @@
     return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   }
 
+  const CONTEXT_IDS = [8,9,338,415,2715,3477,7442,7709,9534,11061,18854,19704,19975,19992,22549,22785,25196,27241,27242,27267,29536,34201,34204,34280,38390,40298,50983,54993,54994,56069,132227,132285,132300,132394,132430,132594,132662,132700,132905,133086,133562,134299,134305,134306,135061,135079,135184,135186,135337,135584,135595,136356];
   D.ready = (async () => {
     const [meta, buf] = await Promise.all([json("meta.json"), fetch(BASE + "rows.zbin").then((r) => { if (!r.ok) throw new Error("rows.zbin " + r.status); return r.arrayBuffer(); })]);
     const raw = await gunzip(buf);
@@ -26,6 +27,10 @@
     for (const [name, fmt, off] of meta.layout) D.c[name] = new T[fmt](raw, off, meta.n);
     D.dict = meta.dict;
     D.ix = {}; for (const k in meta.dict) { D.ix[k] = {}; meta.dict[k].forEach((v, i) => (D.ix[k][v] = i)); }
+    // Historical context entries some chronologies carry (bomb tests, launches, treaties) are not sightings:
+    // keep the ids stable but drop them from every list, count, map and timeline.
+    D.hide = new Uint8Array(meta.n);
+    for (const id of (meta.context_ids || (String(meta.built).startsWith("2026-12-11") ? CONTEXT_IDS : []))) { const i = id - 1; if (i >= 0 && i < meta.n) { D.hide[i] = 1; D.c.lat[i] = NULL32; D.c.lon[i] = NULL32; D.c.year[i] = 0; D.c.month[i] = 0; D.c.day[i] = 0; } }
     D.locP = D.json("loc.json").then((l) => (D.loc = l));
     return D;
   })();
@@ -131,8 +136,8 @@
     if (args.q && String(args.q).trim()) cand = await D.search(String(args.q).trim());
     const out = [];
     const T = tests.length;
-    if (cand) { for (let k = 0; k < cand.length; k++) { const i = cand[k]; let ok = true; for (let t = 0; t < T && ok; t++) ok = tests[t](i); if (ok) out.push(i); } }
-    else for (let i = 0; i < N; i++) { let ok = true; for (let t = 0; t < T && ok; t++) ok = tests[t](i); if (ok) out.push(i); }
+    if (cand) { for (let k = 0; k < cand.length; k++) { const i = cand[k]; let ok = !D.hide[i]; for (let t = 0; t < T && ok; t++) ok = tests[t](i); if (ok) out.push(i); } }
+    else for (let i = 0; i < N; i++) { let ok = !D.hide[i]; for (let t = 0; t < T && ok; t++) ok = tests[t](i); if (ok) out.push(i); }
     const res = Int32Array.from(out);
     if (D.cache.size > 60) D.cache.delete(D.cache.keys().next().value);
     D.cache.set(key, res);

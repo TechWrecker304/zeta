@@ -3,8 +3,11 @@
   const Z = window.ZETA, esc = Z.esc;
 
   Z.makeGlobe = (el, o = {}) => {
+    if (!Z.hasGL()) return Z.flatGlobe(el, o);
     const w = el.clientWidth, h = el.clientHeight;
-    const g = Globe({ animateIn: true })(el)
+    let g;
+    try { g = Globe({ animateIn: true })(el); } catch (e) { console.warn("WebGL globe unavailable, using 2D", e); el.innerHTML = ""; return Z.flatGlobe(el, o); }
+    g
       .width(w).height(h)
       .backgroundColor("rgba(0,0,0,0)")
       .globeImageUrl("vendor/img/" + (o.texture || "earth-night.jpg"))

@@ -187,11 +187,13 @@ def main():
     for g in c.execute("SELECT event_group, id, src, substr(coalesce(desc,summary),1,220) FROM reports WHERE event_group IN (SELECT event_group FROM reports GROUP BY event_group HAVING COUNT(*)>1)"):
         groups[g[0]].append(g[1:])
     SRCN = {k: v[0] for k, v in refdata.SOURCE_INFO.items()}
-    shard = []
+    shard, CTX = [], []
     for i, r in enumerate(rows):
         nid = i + 1
         text = r["desc"] or r["summary"] or ""
         text = redact(text)[:TEXT_CAP]
+        if is_context(text):
+            CTX.append(nid)
         an = r["_a"]
         u = ifo._utc_from(r)
         grp = [[SRCN.get(s, s), redact(t or ""), NEW.get(gid)] for gid, s, t in groups.get(r["event_group"], []) if gid != r["id"]][:8]
@@ -363,7 +365,7 @@ def main():
     dump(os.path.join(tmp, "geo", "index.json"), {"country": cent, "admin": {k: [round(v[0] / v[2], 3), round(v[1] / v[2], 3)] for k, v in aacc.items()}})
 
     meta = {
-        "version": VERSION, "built": datetime.now().isoformat(timespec="minutes"), "n": N,
+        "version": VERSION, "built": datetime.now().isoformat(timespec="minutes"), "n": N, "context_ids": CTX,
         "all_rows": c.execute("SELECT COUNT(*) FROM reports").fetchone()[0],
         "layout": layout, "dict": D, "wit": WIT, "flags": FLG, "shard": SHARD, "idx_shards": IDX_SHARDS, "stop": sorted(STOP),
         "game": game_meta, "why": WHY, "hyp": HL, "hynek_names": analytics.HYNEK_NAMES,
@@ -396,6 +398,17 @@ VOICE_LABELS = {"en-US-AndrewNeural": "Andrew — warm documentary (US)", "en-US
                 "en-US-BrianNeural": "Brian — conversational (US)", "en-US-EmmaNeural": "Emma — bright (US)",
                 "en-US-GuyNeural": "Guy — news anchor (US)", "en-US-JennyNeural": "Jenny — friendly (US)",
                 "en-AU-WilliamNeural": "William — Australian", "en-US-ChristopherNeural": "Christopher — deep, authoritative (US)"}
+
+
+# Chronologies carry historical context lines (bomb tests, launches, treaties, project histories) that are not
+# sightings. They keep their ids but the site drops them from lists, counts, maps and timelines.
+CTX_RX = re.compile(r"\b(a-?bomb|atom(ic)? bomb|atomic bombs|h-?bomb|plutonium bomb|thermonuclear tests?|nuclear (weapon |device )?tests?|atomic tests?|nuclear accident|bomb tests?|nuclear stockpile|maud committee|s-1 section|test ban treaty|nuclear shot|nuclear reactor)\b", re.I)
+UFO_RX = re.compile(r"\b(ufos?|saucers?|discs?|disks?|objects?|lights?|crafts?|unidentified|orbs?|spheres?|ovoids?|cigars?|fireballs?|seen|sees|saw|observ\w*|witness\w*|hover\w*|radar|blips?|clouds?|beings?|entit\w+|humanoids?|telepath\w*|landing|fibers|shapes?|sky)\b", re.I)
+
+
+def is_context(text):
+    t = (text or "").split("NUFORC Note")[0]
+    return bool(CTX_RX.search(t)) and not UFO_RX.search(t)
 
 
 def narrate(tours, voices, outdir, demo=()):

@@ -471,7 +471,7 @@
     try { await Z.D.ready; }
     catch (e) { $("#bootmsg").innerHTML = `COULDN'T LOAD THE DATA<br><span style="text-transform:none;letter-spacing:0">${esc(e.message)}</span>`; return; }
     Z.ref = await Z.api("/api/ref");
-    $("#railstat").textContent = `${Z.fmt(Z.D.N)} reports · data ${String(Z.D.meta.built).slice(0, 10)}`;
+    $("#railstat").textContent = `${Z.fmt(Z.D.N - Z.D.hide.reduce((a, b) => a + b, 0))} reports · data ${String(Z.D.meta.built).slice(0, 10)}`;
     addEventListener("hashchange", () => route());
     setTimeout(() => $("#boot").classList.add("gone"), 250);
     await route(true);

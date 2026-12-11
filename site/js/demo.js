@@ -80,7 +80,7 @@
         card(`<div class="dm-hero"><div class="dm-ufo">${Z.glyph("disk")}</div><div class="dm-beam"></div>
           <div class="k">NEATLABS™ presents</div><h1>ZETA</h1><div class="dm-sub">Every sighting. <em>One sky.</em></div><div class="dm-count" id="dmcount">0</div><div class="k">reports · 15 catalogs · 1561 → today</div></div>`);
         const ms = await say("open");
-        Z.ch.counter($("#dmcount"), Z.D.N);
+        Z.ch.counter($("#dmcount"), Z.D.N - Z.D.hide.reduce((a, b) => a + b, 0));
         await wait(ms); card("");
       }],
       ["command", async () => { await go("#/command"); const ms = await say("command"); await wait(ms); }],
