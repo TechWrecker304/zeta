@@ -157,6 +157,21 @@
     try { await pg.render(wrap, rest.join("/")); if (Z.isMobile()) Z.mobilePanels(wrap); }
     catch (e) { console.error(e); wrap.innerHTML = `<div class="empty"><h2>Something went sideways</h2><p class="muted">${esc(e.message)}</p></div>`; }
   }
+  // ------------------------------------------------------------ NEATLABS™ — who built this
+  Z.NEAT = {
+    site: "https://neatlabs.ai", book: "https://calendly.com/security360llc", github: "https://github.com/neatlabs-ai",
+    linkedin: "https://www.linkedin.com/company/neatlabs-ai",
+    tools: [["INTELCAST", "Live OSINT board", "https://intelcast.neatlabs.ai"], ["NIGHTWATCH", "Daily intel & threat brief", "https://neatlabs.ai/nightwatch"]],
+  };
+  const ext = (href, label, cls = "btn sm") => `<a class="${cls}" href="${href}" target="_blank" rel="noopener">${label}</a>`;
+  /** the "built by NEATLABS" card — used on Command, Help and Sources */
+  Z.neatCard = () => `<div class="panel neat" style="margin-top:16px">
+    <div class="neat-in"><div class="neat-mark" aria-hidden="true">N</div>
+      <div style="flex:1;min-width:240px"><div class="k">Built by NEATLABS™</div>
+        <h3 style="margin:4px 0 6px;font:700 20px var(--disp);color:#fff">Applied AI &amp; security, built by practitioners.</h3>
+        <div class="muted" style="font-size:13px;max-width:640px">ZETA is a NEATLABS™ build. NEATLABS designs and ships intelligence, OSINT, cyber and AI platforms — fast, analyst-grade, and open source where it can be. If you want something like this for your mission or your data, let's talk.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${ext(Z.NEAT.site, "Visit neatlabs.ai ↗", "btn sm pri")}${ext(Z.NEAT.book, "Book a call ↗")}${ext(Z.NEAT.github, "GitHub ↗")}${ext(Z.NEAT.linkedin, "LinkedIn ↗")}</div></div>
+      <div class="neat-tools"><div class="k">More free from NEATLABS</div>${Z.NEAT.tools.map(([n, d, u]) => `<a href="${u}" target="_blank" rel="noopener"><b>${n}</b><span>${d}</span><i>↗</i></a>`).join("")}</div></div></div>`;
   Z.onLeave = (f) => Z.cleanup.push(f);
   /** phones: big overlay control panels start collapsed to a one-line header with a toggle */
   Z.mobilePanels = (root) => {

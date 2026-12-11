@@ -128,7 +128,8 @@
         await go("#/command");
         card(`<div class="dm-hero"><div class="dm-ufo">${Z.glyph("triangle")}</div><div class="dm-beam"></div><div class="k">ZETA · UFO & UAP Observatory</div>
           <h1 style="font-size:clamp(34px,7vw,72px);letter-spacing:.01em;line-height:1.05">The truth is in the data.</h1><div class="dm-sub">Every sighting. <em>One sky.</em></div>
-          <div class="dm-cta"><button class="btn pri" data-dm="explore">Start exploring</button><button class="btn" data-dm="play">Play IFO or UFO?</button><button class="btn ghost" data-dm="replay">↻ Replay demo</button></div></div>`);
+          <div class="dm-cta"><button class="btn pri" data-dm="explore">Start exploring</button><button class="btn" data-dm="play">Play IFO or UFO?</button><button class="btn ghost" data-dm="replay">↻ Replay demo</button></div>
+          <a class="dm-neat" href="https://neatlabs.ai" target="_blank" rel="noopener">A <b>NEATLABS™</b> build · neatlabs.ai ↗</a></div>`);
         o.querySelector('[data-dm="explore"]').onclick = () => { exit(); Z.go("#/explorer"); };
         o.querySelector('[data-dm="play"]').onclick = () => { exit(); Z.go("#/game/daily"); };
         o.querySelector('[data-dm="replay"]').onclick = () => { exit(); setTimeout(() => start(opts), 600); };

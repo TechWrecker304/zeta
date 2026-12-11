@@ -87,7 +87,7 @@
       <div class="grid g2" style="margin-top:16px">
         <div class="panel"><div class="ph"><h3>Sources fused</h3></div><div id="srcs"></div></div>
         <div class="panel"><div class="ph"><h3>Top countries</h3></div><div id="ctry"></div></div>
-      </div>`;
+      </div>${Z.neatCard()}`;
       // qualification matrix
       const MX = ov.matrix || {}, mmax = Math.max(1, ...Object.values(MX));
       Z.$("#qmx").innerHTML = `<div></div>${[1, 2, 3, 4, 5, 6].map((k) => `<div class="h" title="${Z.CRED[k]}">${k}</div>`).join("")}` + "ABCDEF".split("").map((g) => `<div class="h" style="padding:10px 8px" title="${Z.REL[g]}">${g}</div>` +

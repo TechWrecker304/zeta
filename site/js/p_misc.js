@@ -243,7 +243,7 @@
       <h2>Data & honesty</h2>
       <p>Reports are self-reported and unverified. Catalogs overlap — ZETA links the same event across catalogs (same day, within 75 km) and counts it once. Geocoding uses GeoNames places; records without precise places are placed at city, region or country level. US per-capita figures use the 2020 census. NUFORC volume reflects who reports (mostly the US), not where things happen.</p>
       <h2>Sources</h2><p>NUFORC (via TidyTuesday 2023), Larry Hatch's *U* database, Vallée's Magonia, NICAP, Project Blue Book unknowns (Berliner), Johnson, Eberhart, Van Overmeire, RR0, Wonders in the Sky, Dolan, Hall, Fawcett, Scully and trace cases via <a href="https://github.com/richgel999/ufo_data" target="_blank" rel="noopener noreferrer">richgel999/ufo_data</a>; optional full NUFORC and UPDB via Hugging Face. Star catalog from d3-celestial (Hipparcos), planetary positions from Astronomy Engine and PyEphem, satellites via CelesTrak + satellite.js, places from GeoNames (CC-BY), base maps © Esri / OpenStreetMap contributors.</p>
-      <h2>Keyboard</h2><p><kbd>/</kbd> search · <kbd>Esc</kbd> close panels</p></div>`;
+      <h2>Keyboard</h2><p><kbd>/</kbd> search · <kbd>Esc</kbd> close panels</p></div>${Z.neatCard()}`;
     },
   });
 })();

@@ -52,5 +52,12 @@ See [SECURITY.md](SECURITY.md).
 ## Data & credits
 See [CREDITS.md](CREDITS.md). Witness reports are self-reported and unverified; catalogs differ in quality.
 
+## About NEATLABS™
+
+ZETA is a [NEATLABS™](https://neatlabs.ai) build. NEATLABS designs and ships applied AI and security platforms — intelligence, OSINT, cyber and AI tools for analysts, investigators and federal teams — and open-sources what it can.
+
+- 🌐 [neatlabs.ai](https://neatlabs.ai) · 📅 [Book a call](https://calendly.com/security360llc) · 💼 [LinkedIn](https://www.linkedin.com/company/neatlabs-ai) · 🧰 [More open-source tools](https://github.com/neatlabs-ai)
+- Free from NEATLABS: [INTELCAST](https://intelcast.neatlabs.ai) (live OSINT board) · [NIGHTWATCH](https://neatlabs.ai/nightwatch) (daily intel & threat brief)
+
 ## License
 Code: MIT. Data: under the terms of each source (see CREDITS.md).
