@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03050b">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="ZETA — a free UFO & UAP observatory. 136,000+ sightings from every major open catalog, tested against Starlink, Venus, lanterns, meteors and launches, graded for reliability, and explorable on a 3D globe.">
+<meta property="og:title" content="ZETA — UFO & UAP Observatory">
+<meta property="og:description" content="Every sighting. One sky. 136,000+ reports, tested against the boring explanations first.">
+<meta property="og:type" content="website">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ZETA — UFO &amp; UAP Observatory</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="data/meta.json" as="fetch" crossorigin>
+<link rel="preload" href="data/rows.zbin" as="fetch" crossorigin>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+<canvas id="stars"></canvas><div class="aurora"></div><div class="grain"></div>
+<div class="boot" id="boot"><div><div class="ring"></div><div class="t">ZETA</div><div class="s" id="bootmsg">ACQUIRING THE SKY</div></div></div>
+<noscript><div style="position:fixed;inset:0;z-index:200;background:#02040a;color:#dbe4f5;display:grid;place-items:center;font:16px system-ui;padding:24px;text-align:center">ZETA runs entirely in your browser and needs JavaScript turned on.</div></noscript>
+
+<div id="app">
+  <aside id="rail" aria-label="Navigation">
+    <div class="brand"><div class="logo"></div><div><b>ZETA</b><small>UFO · UAP Observatory</small></div></div>
+    <nav id="nav"></nav>
+    <div class="railfoot"><div><span class="dot"></span><span id="railstat">loading</span></div><div>NEATLABS™ · web edition</div></div>
+  </aside>
+  <main id="main">
+    <header id="top">
+      <button class="iconbtn" id="btnMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="ttl"><div class="crumb" id="crumb">Observatory</div><div class="title" id="ptitle">Command</div></div>
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" enterkeyhint="search" placeholder="Search every report — try “silent triangle”, “pilot radar”…" autocomplete="off"></label>
+      <button class="iconbtn hide-sm" id="btnSound" title="Ambient sound" aria-label="Ambient sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
+      <button class="iconbtn hide-sm" id="btnMotion" title="Reduce motion" aria-label="Reduce motion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></button>
+      <button class="iconbtn" id="btnHelp" title="Help" aria-label="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/></svg></button>
+    </header>
+    <div id="filters"></div>
+    <section id="view"></section>
+  </main>
+</div>
+
+<nav id="tabs" aria-label="Quick navigation">
+  <a data-tab="command" href="#/command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 4l9 7v9H3z"/></svg><span>Home</span></a>
+  <a data-tab="globe" href="#/globe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Globe</span></a>
+  <a data-tab="explorer" href="#/explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Explore</span></a>
+  <a data-tab="wdijs" href="#/wdijs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>I saw…</span></a>
+  <button id="tabMore" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span></button>
+</nav>
+
+<div id="scrim"></div>
+<div id="navscrim"></div>
+<aside id="drawer" aria-modal="true"><div class="dh" id="dh"></div><div class="db" id="db"></div></aside>
+<div id="dossier"></div>
+<div id="orb" title="Ask the ZETA analyst" role="button" aria-label="Ask the ZETA analyst"></div>
+<div id="chat">
+  <div class="ch"><div class="chav"></div>
+    <div><b style="font-family:var(--disp)">ZETA Analyst</b><div class="k" id="chatctx">Guide for this page</div></div>
+    <button class="iconbtn" style="margin-left:auto;width:34px;height:34px" id="chatx" aria-label="Close">✕</button></div>
+  <div class="cb" id="chatb"></div>
+  <div class="cf"><textarea id="chatq" placeholder="Ask anything about this page or the data…"></textarea><button class="btn pri" id="chatgo">Ask</button></div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script src="vendor/d3.min.js" defer></script>
+<script src="vendor/leaflet.js" defer></script>
+<script src="vendor/leaflet-heat.js" defer></script>
+<script src="vendor/leaflet.markercluster.js" defer></script>
+<script src="vendor/topojson-client.min.js" defer></script>
+<script src="vendor/astronomy.browser.min.js" defer></script>
+<script src="vendor/satellite.min.js" defer></script>
+<script src="vendor/globe.gl.min.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/data.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/ai.js" defer></script>
+<script src="js/live.js" defer></script>
+<script src="js/web.js" defer></script>
+<script src="js/charts.js" defer></script>
+<script src="js/p_command.js" defer></script>
+<script src="js/p_globe.js" defer></script>
+<script src="js/p_map.js" defer></script>
+<script src="js/p_explorer.js" defer></script>
+<script src="js/p_patterns.js" defer></script>
+<script src="js/p_cases.js" defer></script>
+<script src="js/p_sky.js" defer></script>
+<script src="js/p_game.js" defer></script>
+<script src="js/three3d.js" defer></script>
+<script src="js/p_field.js" defer></script>
+<script src="js/p_witness.js" defer></script>
+<script src="js/p_wdijs.js" defer></script>
+<script src="js/p_tours.js" defer></script>
+<script src="js/p_misc.js" defer></script>
+<script src="js/demo.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Security
+
+ZETA's web edition is a static site with no server-side code, no database and no user accounts.
+
+**Hardening in this repo**
+- `netlify.toml` sets a strict Content-Security-Policy (`script-src 'self'`, no inline scripts or event handlers, `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'none'`), HSTS, `nosniff`, `X-Frame-Options: DENY`, a tight `Permissions-Policy` and `Cross-Origin-Opener-Policy`.
+- `connect-src` allows only: this site, `api.anthropic.com` (optional AI), `api.open-meteo.com` / `archive-api.open-meteo.com`, `ll.thespacedevs.com`, `celestrak.org`.
+- All third-party libraries are vendored in `site/vendor` (no CDNs at runtime).
+- All report text is HTML-escaped before rendering; external links use `rel="noopener noreferrer"`; links to government files are restricted to `https:`.
+- Build-time privacy pass redacts emails and phone numbers from report narratives.
+- The optional Anthropic key is validated, kept in `sessionStorage` (or `localStorage` only if the visitor ticks "remember"), and sent only to `api.anthropic.com`. A daily call cap protects the visitor's bill.
+
+**Reporting a problem:** open a GitHub issue marked `security`, or email the maintainer listed on neatlabs.ai.

@@ -1,0 +1,11 @@
+This project is ZETA, a STATIC website (plain HTML + vanilla JavaScript + CSS). It is deployed to Netlify from the `site/` folder with NO build step.
+
+Rules for any change:
+- Keep it a static site. Do NOT add React, Vite, Next, TypeScript, a bundler, npm packages, a backend, a database or serverless functions.
+- Do NOT edit, regenerate, move or read files under `site/data/` or `site/audio/`. They are generated on the owner's computer by `tools/build_data.py` and are large.
+- Do NOT add inline <script> tags or inline event handlers (onclick=...). The Content-Security-Policy in `netlify.toml` blocks them. Use addEventListener, or the existing `data-act` / `data-href` attributes handled in `site/js/web.js`.
+- Do NOT load scripts, fonts or styles from CDNs; put any new library in `site/vendor/`. If a page must call a new outside API, add its host to `connect-src` in `netlify.toml`.
+- Never put API keys in the code. The AI analyst is bring-your-own-key and stays in the visitor's browser (`site/js/ai.js`).
+- Pages live in `site/js/p_*.js` and register with `Z.page(id, {...})`. Data calls go through `Z.api("/api/...")`, answered in the browser by `site/js/api.js`.
+- Mobile matters: check every change at 390 px wide. Phone layout rules live in `site/css/mobile.css`.
+- Keep the dark "observatory" look: colours and type come from the CSS variables at the top of `site/css/app.css`.

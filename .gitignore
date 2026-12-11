@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+site/data.building/
+site/data.old/
+.env
+*.local
+node_modules/

@@ -1,0 +1,16 @@
+{
+ "name": "ZETA \u2014 UFO & UAP Observatory",
+ "short_name": "ZETA",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#03050b",
+ "theme_color": "#03050b",
+ "icons": [
+  {
+   "src": "favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}

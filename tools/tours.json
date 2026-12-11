@@ -1,0 +1,81 @@
+[
+ {
+  "key": "history",
+  "title": "A history of the unexplained",
+  "blurb": "Five centuries in twelve stops \u2014 from a sky battle over Nuremberg to drones over New Jersey.",
+  "intro": "For as long as people have looked up, they have seen things they could not name. This is the story of how those sightings changed, and how we learned to read them.",
+  "cases": [
+   "nuremberg-1561",
+   "airship-1896",
+   "arnold-1947",
+   "roswell-1947",
+   "washington-1952",
+   "socorro-1964",
+   "rendlesham-1980",
+   "belgian-wave-1989",
+   "phoenix-lights-1997",
+   "nimitz-2004",
+   "starlink-2019",
+   "nj-drones-2024"
+  ]
+ },
+ {
+  "key": "military",
+  "title": "Military encounters",
+  "blurb": "Pilots, radar operators and missile crews \u2014 the cases governments had to answer for.",
+  "intro": "Some of the most stubborn cases come from trained observers with instruments: radar operators, fighter pilots, and the crews who guard nuclear weapons.",
+  "cases": [
+   "foo-fighters-1944",
+   "washington-1952",
+   "malmstrom-1967",
+   "tehran-1976",
+   "rendlesham-1980",
+   "brazil-night-1986",
+   "jal-1628-1986",
+   "nimitz-2004",
+   "gimbal-2015",
+   "lake-huron-2023"
+  ]
+ },
+ {
+  "key": "solved",
+  "title": "Solved! How the mysteries cracked",
+  "blurb": "Balloons, flares, rockets and satellites \u2014 the cases that turned out to have answers.",
+  "intro": "Most UFO reports have an ordinary explanation. These famous cases show how investigators found them \u2014 and why the witnesses were fooled.",
+  "cases": [
+   "battle-of-la-1942",
+   "roswell-1947",
+   "mantell-1948",
+   "petrozavodsk-1977",
+   "phoenix-lights-1997",
+   "chile-navy-2014",
+   "starlink-2019",
+   "lake-huron-2023"
+  ]
+ },
+ {
+  "key": "ce",
+  "title": "Close encounters",
+  "blurb": "Landings, ground traces and beings \u2014 the strangest reports on record.",
+  "intro": "Close encounters are the rarest reports of all: objects seen at close range, marks left on the ground, and witnesses who say they saw who was inside.",
+  "cases": [
+   "flatwoods-1952",
+   "kelly-1955",
+   "levelland-1957",
+   "hill-1961",
+   "socorro-1964",
+   "valensole-1965",
+   "pascagoula-1973",
+   "trans-en-provence-1981",
+   "ariel-1994",
+   "varginha-1996"
+  ]
+ },
+ {
+  "key": "waves",
+  "title": "The great waves",
+  "blurb": "Built from ZETA's flap detector \u2014 the months when the sky seemed to fill up.",
+  "intro": "Sometimes reports don't trickle in \u2014 they flood. ZETA's wave detector finds months when one place suddenly reported many times more sightings than normal. Here are the biggest.",
+  "waves": true
+ }
+]
